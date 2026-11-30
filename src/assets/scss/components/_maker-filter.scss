@@ -1,0 +1,86 @@
+@use '../abstracts' as *;
+
+// Manufacturer filter (ui/maker-filter.njk). Pills keep a fixed height and
+// never wrap, and the status line has a reserved height, so toggling the
+// filter never shifts the bar itself.
+.maker-filter {
+  margin-bottom: space(6);
+}
+
+.maker-filter__pills {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: space(2);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.maker-filter__pill {
+  @include button-reset;
+
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 space(5);
+  border: 1px solid color('border');
+  border-radius: $radius-pill;
+  font-weight: 700;
+  font-size: map-get($font-sizes, 'small');
+  line-height: 1;
+  white-space: nowrap;
+  color: color('ink');
+  background-color: color('white');
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover {
+    border-color: color('ink');
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &.is-active {
+    border-color: color('brand');
+    background-color: color('brand');
+  }
+}
+
+.maker-filter__status {
+  min-height: 1.5em;
+  margin: space(3) 0 0;
+  font-size: map-get($font-sizes, 'small');
+  color: color('text-secondary');
+}
+
+.maker-filter__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: space(4);
+  padding: space(6) 0;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+[data-maker-scope] [data-manufacturer][hidden],
+[data-maker-scope] [data-maker-group][hidden] {
+  display: none;
+}
+
+@include respond-max('sm') {
+  // Edge-to-edge scroll row on phones: bleed into the container gutter so
+  // the last pill can scroll fully into view.
+  .maker-filter__pills {
+    margin-inline: calc(-1 * #{$container-padding-inline});
+    padding-inline: $container-padding-inline;
+    scroll-padding-inline: $container-padding-inline;
+  }
+}

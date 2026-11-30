@@ -11,7 +11,7 @@
     "@type": "Product",
     "name": "{{ currentProduct.name }}",
     "description": "{{ currentProduct.description }}",
-    "brand": { "@type": "Brand", "name": "DIKAN" },
+    "brand": { "@type": "Brand", "name": "{{ currentProduct.manufacturer or 'DIKAN' }}" },
     "offers": {
       "@type": "Offer",
       "priceCurrency": "KZT",{% if currentProduct.price %}
@@ -24,10 +24,10 @@
 {% endblock %}
 
 {% block content %}
-{{ page_hero('Зерноочиститель VibroMax', [
+{{ page_hero(currentProduct.title or currentProduct.name, [
   { label: 'Главная', href: 'index.html' },
-  { label: 'Продукция', href: 'products.html' },
-  { label: 'Зерноочистители' }
+  { label: 'Наши продукты', href: 'products.html' },
+  { label: currentProduct.name }
 ]) }}
 
 <section class="section">
@@ -52,4 +52,5 @@
 
 {% include "about/trust-badges.njk" %}
 {% include "calculator/economy-calculator.njk" %}
+{% include "contacts/contact-form.njk" %}
 {% endblock %}

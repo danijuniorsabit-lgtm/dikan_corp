@@ -1,21 +1,23 @@
 {% extends "base.njk" %}
 {% from "hero/page-hero.njk" import page_hero %}
 {% from "product/product-card.njk" import product_card %}
+{% from "ui/maker-filter.njk" import maker_filter, maker_filter_empty %}
 
 {% block content %}
 {{ page_hero('Каталог техники', [
   { label: 'Главная', href: 'index.html' },
-  { label: 'Продукция', href: 'products.html' },
-  { label: 'Зерноочистители' }
+  { label: 'Наши продукты' }
 ], { banner: 1 }) }}
 
 <section class="section">
-  <div class="container">
+  <div class="container" data-maker-scope>
+    {{ maker_filter(catalogMakers, catalogItems.length) }}
     <div class="grid grid--3">
-      {% for item in products.items %}
+      {% for item in catalogItems %}
       {{ product_card(item) }}
       {% endfor %}
     </div>
+    {{ maker_filter_empty() }}
     <p class="products-note text-secondary">Цены ориентировочные и могут меняться. Точную стоимость уточняйте у менеджера.</p>
   </div>
 </section>

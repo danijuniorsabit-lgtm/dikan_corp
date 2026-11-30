@@ -1,13 +1,26 @@
 {% from "ui/button.njk" import button %}
 
-{# product_specs(item) #}
+{#
+  product_specs(item) — server-renders products.items[0]; product-detail.js
+  re-renders every [data-spec*] hook for ?slug=. Rows/blocks with no data are
+  hidden (never shown empty). Modules/parent blocks are only filled client-side
+  (AGRO SHIFT and its modules are never the server-rendered default item).
+#}
 {% macro product_specs(item) %}
 <div class="product-specs" data-product-specs>
   <h2 class="product-specs__title" data-spec="title">{{ item.name }}</h2>
   <p class="product-specs__description" data-spec="description">{{ item.description }}</p>
 
-  <dl class="product-specs__list">
-    <div>
+  <p class="product-specs__parent" data-spec-parent hidden>
+    <a class="product-specs__parent-link" href="#" data-spec-parent-link>Применяется в платформе AGRO SHIFT</a>
+  </p>
+
+  <dl class="product-specs__list" data-spec-list>
+    <div{% if not item.manufacturer %} hidden{% endif %} data-spec-row="manufacturer">
+      <dt>Производитель</dt>
+      <dd data-spec="manufacturer">{{ item.manufacturer }}</dd>
+    </div>
+    <div{% if not item.productivity %} hidden{% endif %} data-spec-row="productivity">
       <dt>Производительность</dt>
       <dd data-spec="productivity">{{ item.productivity }}</dd>
     </div>
@@ -31,11 +44,19 @@
     {% endfor %}
   </dl>
 
-  <ul class="product-specs__features" data-spec-features{% if not item.features %} hidden{% endif %}>
-    {% for feature in item.features %}
-    <li>{{ feature }}</li>
-    {% endfor %}
-  </ul>
+  <div class="product-specs__features" data-spec-features-block{% if not (item.features and item.features.length) %} hidden{% endif %}>
+    <h3 class="product-specs__subtitle">Особенности</h3>
+    <ul class="product-specs__checklist" data-spec-features>
+      {% for feature in item.features %}
+      <li>{{ feature }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="product-specs__modules" data-spec-modules-block hidden>
+    <h3 class="product-specs__subtitle">Модули платформы</h3>
+    <div class="product-specs__modules-grid" data-spec-modules></div>
+  </div>
 
   <p class="product-specs__price-label">Цена:</p>
   <p class="product-specs__price" data-spec="price">{{ item.price | pricefrom }}</p>
@@ -45,6 +66,7 @@
     {{ button('Сравнить', { tag: 'button', type: 'button', variant: 'outline', icon: false, attrs: 'data-compare-toggle' }) }}
   </div>
 
-  {{ button('Заказать КП', { href: 'calculator.html', class: 'btn--block product-specs__cta' }) }}
+  {{ button('Заказать КП', { href: 'calculator.html', class: 'btn--block product-specs__cta', attrs: 'data-spec-cta' + (' hidden' if not item.price else '') }) }}
+  {{ button('Узнать цену', { href: '#contact-form', class: 'btn--block product-specs__cta', attrs: 'data-price-request' + (' hidden' if item.price else '') }) }}
 </div>
 {% endmacro %}

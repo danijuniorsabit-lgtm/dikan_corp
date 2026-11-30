@@ -71,15 +71,93 @@
   justify-content: center;
 }
 
-.product-specs__features {
+.product-specs__subtitle {
+  margin-bottom: space(3);
+  font-size: map-get($font-sizes, 'h4');
+}
+
+.product-specs__features,
+.product-specs__modules {
+  margin-bottom: space(5);
+}
+
+// "Особенности" — clean check-list: brand-coloured tick badge per item.
+.product-specs__checklist {
   display: flex;
   flex-direction: column;
   gap: space(2);
-  margin: 0 0 space(5);
-  padding-left: space(5);
-  color: color('text-secondary');
+  margin: 0;
+  padding: 0;
+  list-style: none;
 
-  &[hidden] {
-    display: none;
+  li {
+    position: relative;
+    padding-left: space(6);
+    color: color('text-secondary');
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0.15em;
+      left: 0;
+      width: 1.25em;
+      height: 1.25em;
+      border-radius: 50%;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%2314130e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+          center / 70% no-repeat,
+        color('brand');
+    }
   }
+}
+
+.product-specs__modules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: space(3);
+
+  @include respond-max('xxs') {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.product-specs__module {
+  display: flex;
+  flex-direction: column;
+  gap: space(2);
+  padding: space(3);
+  border: 1px solid color('border');
+  border-radius: $radius-md;
+  color: color('ink');
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+
+  &:hover {
+    border-color: color('brand');
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background-color: color('surface');
+    border-radius: $radius-sm;
+  }
+
+  span {
+    font-weight: 700;
+  }
+}
+
+.product-specs__parent {
+  margin: calc(-1 * #{space(3)}) 0 space(5);
+}
+
+.product-specs__parent-link {
+  font-weight: 700;
+  color: color('ink');
+  text-decoration: underline;
+  text-decoration-color: color('brand');
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }

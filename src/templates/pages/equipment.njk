@@ -1,8 +1,12 @@
 {% extends "base.njk" %}
 {% from "hero/page-hero.njk" import page_hero %}
 {% from "ui/section-tag.njk" import section_tag %}
+{% from "ui/maker-filter.njk" import maker_filter, maker_filter_empty %}
 {% from "equipment/equipment-card.njk" import equipment_card %}
 {% from "equipment/elevator-part-card.njk" import elevator_part_card %}
+{% from "equipment/module-card.njk" import module_card %}
+
+{% set equipmentTotal = equipment.komplektuyushchie.length + equipment.soputstvuyushchee.length + equipment.elevatorParts.length + equipmentModules.length %}
 
 {% block content %}
 {{ page_hero('Оборудование', [
@@ -12,8 +16,18 @@
 
 {% include "equipment/equipment-banner.njk" %}
 
+<div data-maker-scope>
+{% if equipmentMakers.length > 1 %}
+<div class="section equipment-page__filter">
+  <div class="container">
+    {{ maker_filter(equipmentMakers, equipmentTotal) }}
+    {{ maker_filter_empty() }}
+  </div>
+</div>
+{% endif %}
+
 {% if equipment.komplektuyushchie.length %}
-<section class="section">
+<section class="section" data-maker-group>
   <div class="container">
     {{ section_tag('Комплектующие и запчасти') }}
     <h2 class="equipment-page__section-title">Оригинальные комплектующие для техники JK Machinery</h2>
@@ -31,7 +45,7 @@
 {% endif %}
 
 {% if equipment.soputstvuyushchee.length %}
-<section class="section section--surface">
+<section class="section section--surface" data-maker-group>
   <div class="container">
     {{ section_tag('Сопутствующее оборудование') }}
     <h2 class="equipment-page__section-title">Для полной линии — от приемки до отгрузки</h2>
@@ -47,7 +61,8 @@
 </section>
 {% endif %}
 
-<section class="section">
+{% if equipment.elevatorParts.length %}
+<section class="section" data-maker-group>
   <div class="container">
     {{ section_tag('Комплектующие') }}
     <h2 class="equipment-page__section-title">Комплектующие для элеваторов и ЗАВов</h2>
@@ -62,6 +77,25 @@
     </div>
   </div>
 </section>
+{% endif %}
+
+{% if equipmentModules.length %}
+<section class="section" data-maker-group>
+  <div class="container">
+    {{ section_tag('Veles Agro') }}
+    <h2 class="equipment-page__section-title">Модули платформы AGRO SHIFT (Veles Agro)</h2>
+    <p class="text-secondary equipment-page__lede">
+      Модули, применяемые в составе модульной платформы AGRO SHIFT.
+    </p>
+    <div class="grid grid--3">
+      {% for item in equipmentModules %}
+      {{ module_card(item) }}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+</div>
 
 {% include "contacts/contact-form.njk" %}
 {% endblock %}

@@ -65,7 +65,12 @@ function publishImageDir(subdir, logger) {
   fs.mkdirSync(destDir, { recursive: true });
   for (const file of fs.readdirSync(srcDir)) {
     const srcFile = path.join(srcDir, file);
-    if (!fs.statSync(srcFile).isFile()) continue;
+    // Nested folders (e.g. products/veles-agro/) are mirrored too — except
+    // from the images root, whose subfolders publishStaticAssets() walks itself.
+    if (fs.statSync(srcFile).isDirectory()) {
+      if (subdir !== '.') publishImageDir(path.join(subdir, file), logger);
+      continue;
+    }
     try {
       copyIfChanged(srcFile, path.join(destDir, file));
     } catch (err) {
@@ -161,11 +166,62 @@ function renderPages(env, logger) {
 // other data files) — kept here rather than in Nunjucks (Nunjucks has no
 // reliable array-exclude/slice built-in) so templates stay presentation-only.
 function pageContext(name, data) {
-  if (name === 'product-detail' && data.products?.items?.length) {
-    const [currentProduct, ...similarProducts] = data.products.items;
+  const productItems = data.products?.items || [];
+  if (name === 'product-detail' && productItems.length) {
+    const [currentProduct, ...similarProducts] = productItems;
     return { currentProduct, similarProducts };
   }
+  if (name === 'products') {
+    const catalogItems = productItems.filter((item) => item.type === 'machine');
+    return { catalogItems, catalogMakers: countManufacturers(catalogItems) };
+  }
+  if (name === 'equipment' && data.equipment) {
+    const leaflet = withLeafletManufacturer(data.equipment);
+    const equipmentModules = productItems.filter((item) => item.type === 'equipment');
+    const all = [
+      ...leaflet.komplektuyushchie,
+      ...leaflet.soputstvuyushchee,
+      ...leaflet.elevatorParts,
+      ...equipmentModules,
+    ];
+    return {
+      equipment: leaflet,
+      equipmentModules,
+      equipmentMakers: countManufacturers(all),
+    };
+  }
   return {};
+}
+
+// equipment.json's leaflet items (client brochure accessories) share one
+// provisional manufacturer, stored once at equipment.leafletManufacturer so
+// confirming/changing it is a one-word edit in the JSON.
+function withLeafletManufacturer(equipment) {
+  const maker = equipment.leafletManufacturer || {};
+  const apply = (list) => (list || []).map((item) => ({ ...maker, ...item }));
+  return {
+    ...equipment,
+    komplektuyushchie: apply(equipment.komplektuyushchie),
+    soputstvuyushchee: apply(equipment.soputstvuyushchee),
+    elevatorParts: apply(equipment.elevatorParts),
+  };
+}
+
+// [{ name, slug, count }] for the manufacturer filter pills — only makers
+// that actually have items in `items`, most items first.
+function countManufacturers(items) {
+  const makers = new Map();
+  for (const item of items) {
+    if (!item.manufacturerSlug) continue;
+    const entry = makers.get(item.manufacturerSlug) || {
+      name: item.manufacturer,
+      slug: item.manufacturerSlug,
+      count: 0,
+    };
+    entry.count += 1;
+    makers.set(item.manufacturerSlug, entry);
+  }
+  return [...makers.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ru'));
 }
 
 function isInsideTemplates(file) {

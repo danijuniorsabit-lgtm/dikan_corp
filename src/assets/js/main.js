@@ -7,6 +7,7 @@ import { initSearch } from './components/search.js';
 import { initFooter } from './components/footer.js';
 import { initContactForm } from './components/contact-form.js';
 import { initFilterBars } from './components/filter-bar.js';
+import { initMakerFilters } from './components/maker-filter.js';
 import { initProductGallery } from './components/product-gallery.js';
 import { initProductDetail } from './components/product-detail.js';
 import { initProductViewer } from './components/product-viewer.js';
@@ -33,6 +34,7 @@ onReady(() => {
 
   // Page-specific — each init is a no-op if its root element isn't in the DOM.
   initFilterBars();
+  initMakerFilters();
   initProductGallery();
   initProductDetail().then(initProductViewer);
   initProject3dFullscreen();

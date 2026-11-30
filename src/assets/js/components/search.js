@@ -7,8 +7,16 @@ const MAX_RESULTS = 8;
 const ESCAPE_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (ch) => ESCAPE_MAP[ch]);
 
-function matchesQuery(item, query) {
-  const haystack = [item.name, item.shortName, item.description, item.category]
+function matchesQuery(item, query, categoryLabel) {
+  const haystack = [
+    item.name,
+    item.shortName,
+    item.title,
+    item.description,
+    item.category,
+    categoryLabel,
+    item.manufacturer,
+  ]
     .filter(Boolean)
     .join(' ')
     .toLowerCase();
@@ -16,6 +24,7 @@ function matchesQuery(item, query) {
 }
 
 function resultItemHTML(item, categoryLabel, index) {
+  const meta = [categoryLabel, item.manufacturer].filter(Boolean).join(' · ');
   return `
     <li
       class="search-results__item"
@@ -27,7 +36,7 @@ function resultItemHTML(item, categoryLabel, index) {
       <img class="search-results__thumb" src="${escapeHTML(item.image)}" alt="" width="48" height="48" loading="lazy" decoding="async" />
       <span class="search-results__body">
         <span class="search-results__name">${escapeHTML(item.shortName || item.name)}</span>
-        <span class="search-results__category">${escapeHTML(categoryLabel)}</span>
+        <span class="search-results__category">${escapeHTML(meta)}</span>
       </span>
       <span class="search-results__price">${escapeHTML(formatPriceFrom(item.price))}</span>
     </li>
@@ -127,7 +136,11 @@ export function initSearch() {
       return;
     }
     await loadData();
-    renderResults((products || []).filter((item) => matchesQuery(item, query)).slice(0, MAX_RESULTS));
+    renderResults(
+      (products || [])
+        .filter((item) => matchesQuery(item, query, categoryLabels.get(item.category)))
+        .slice(0, MAX_RESULTS)
+    );
   };
 
   toggle.addEventListener('click', () => setOpen(overlay.hidden));

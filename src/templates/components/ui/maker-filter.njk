@@ -1,0 +1,36 @@
+{% from "ui/button.njk" import button %}
+
+{#
+  Manufacturer filter, shared by products.html and equipment.html
+  (JS: assets/js/components/maker-filter.js).
+
+  Usage — everything inside one [data-maker-scope] wrapper:
+    {{ maker_filter(makers, total) }}     pills + live status
+    cards carrying data-manufacturer="<slug>"
+    optional [data-maker-group] blocks (hidden when all their cards are)
+    {{ maker_filter_empty() }}            empty state
+
+  makers: [{ name, slug, count }] computed at build time from the page's own
+  items (plugins/nunjucks-pages.js countManufacturers()). The bar is not
+  rendered at all when only one manufacturer is present.
+#}
+{% macro maker_filter(makers, total) %}
+{% if makers.length > 1 %}
+<div class="maker-filter" data-maker-filter>
+  <div class="maker-filter__pills" role="group" aria-label="Фильтр по производителю">
+    <button type="button" class="maker-filter__pill is-active" data-maker-value="all" aria-pressed="true">Все ({{ total }})</button>
+    {% for maker in makers %}
+    <button type="button" class="maker-filter__pill" data-maker-value="{{ maker.slug }}" aria-pressed="false">{{ maker.name }} ({{ maker.count }})</button>
+    {% endfor %}
+  </div>
+  <p class="maker-filter__status" data-maker-status role="status" aria-live="polite">Показано {{ total }} из {{ total }}</p>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro maker_filter_empty() %}
+<div class="maker-filter__empty" data-maker-empty hidden>
+  <p>По выбранному производителю ничего не найдено</p>
+  {{ button('Сбросить', { tag: 'button', variant: 'outline', icon: false, attrs: 'data-maker-reset' }) }}
+</div>
+{% endmacro %}

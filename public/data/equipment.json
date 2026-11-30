@@ -1,4 +1,6 @@
 {
+  "_leafletManufacturerNote": "Provisional (to be confirmed by the client): manufacturer applied to every item of the client leaflet (elevatorParts, komplektuyushchie, soputstvuyushchee) at build time — see plugins/nunjucks-pages.js withLeafletManufacturer(). Change it here only.",
+  "leafletManufacturer": { "manufacturer": "DIKAN", "manufacturerSlug": "dikan" },
   "banner": "Оригинальные комплектующие JK Machinery — гарантия совместимости",
   "komplektuyushchie": [],
   "soputstvuyushchee": [],

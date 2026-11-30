@@ -36,6 +36,13 @@
   gap: space(3);
 }
 
+.product-card__maker {
+  margin: 0 0 calc(-1 * #{space(2)});
+  font-size: map-get($font-sizes, 'small');
+  font-weight: 600;
+  color: color('text-secondary');
+}
+
 .product-card__name {
   font-weight: 700;
 }

@@ -160,3 +160,13 @@
   font-weight: 700;
   color: color('ink');
 }
+
+// Manufacturer filter row — sits between the banner and the first group,
+// so it only needs the top half of the usual section spacing.
+.equipment-page__filter {
+  padding-bottom: 0;
+
+  .maker-filter {
+    margin-bottom: 0;
+  }
+}

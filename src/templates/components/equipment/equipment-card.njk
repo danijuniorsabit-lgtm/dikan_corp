@@ -6,7 +6,7 @@
   has no dedicated product photo for that item (e.g. generic accessories/services).
 #}
 {% macro equipment_card(item) %}
-<article class="equipment-card">
+<article class="equipment-card" data-manufacturer="{{ item.manufacturerSlug }}">
   <div class="equipment-card__media">
     {% if item.image %}
     <img class="equipment-card__img" src="{{ item.image }}" alt="{{ item.name }}" {{ item.image | imgsize("800x600") }} loading="lazy" decoding="async" />

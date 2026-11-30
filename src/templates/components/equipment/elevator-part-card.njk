@@ -5,7 +5,7 @@
   white cards with a visible border and hover lift, no CTA button.
 #}
 {% macro elevator_part_card(item) %}
-<article class="elevator-part-card">
+<article class="elevator-part-card" data-manufacturer="{{ item.manufacturerSlug }}">
   <div class="elevator-part-card__media">
     <img class="elevator-part-card__img" src="{{ item.image }}" alt="{{ item.name }}" {{ item.image | imgsize("800x600") }} loading="lazy" decoding="async" />
   </div>
