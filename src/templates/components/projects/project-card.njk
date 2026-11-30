@@ -5,6 +5,7 @@
   opts.layout: 'row' (default, home page list) | 'grid' (projects.html cards).
   youtubeUrl (optional) renders a YouTube link — grid layout only, and only when non-empty.
   description is only shown in the grid layout, to keep the home page teaser compact.
+  location / year / client are optional — empty ones are omitted (no placeholder text).
 #}
 {% macro project_card(item, opts={}) %}
 {% set is_grid = opts.layout == 'grid' %}
@@ -15,22 +16,30 @@
   <div class="project-card__body">
     <h3 class="project-card__title">{{ item.title }}</h3>
     {% if is_grid and item.description %}
-    <p class="project-card__description text-secondary">{{ item.description }}</p>
+    <p class="project-card__description text-secondary" title="{{ item.description }}">{{ item.description }}</p>
     {% endif %}
+    {% if item.location or item.year or item.client %}
     <dl class="project-card__meta">
+      {% if item.location %}
       <div class="project-card__meta-location">
         <dt>Место расположения</dt>
         <dd>{{ item.location }}</dd>
       </div>
+      {% endif %}
+      {% if item.year %}
       <div>
         <dt>Год реализации</dt>
         <dd>{{ item.year }}</dd>
       </div>
+      {% endif %}
+      {% if item.client %}
       <div>
         <dt>Заказчик</dt>
         <dd>{{ item.client }}</dd>
       </div>
+      {% endif %}
     </dl>
+    {% endif %}
     {% if is_grid and item.youtubeUrl and item.youtubeUrl != "" %}
       <a class="project-card__video" href="{{ item.youtubeUrl }}" target="_blank" rel="noopener noreferrer">
         <span class="project-card__video-icon" aria-hidden="true">{{ youtube_badge() }}</span>

@@ -104,8 +104,10 @@
   font-size: map-get($font-sizes, 'h4');
 }
 
+// Long client descriptions (equipment, capacities, crops) are clamped so
+// grid cards stay aligned; the full text stays available via `title`.
 .project-card__description {
-  @include line-clamp(3);
+  @include line-clamp(4);
 }
 
 .project-card__meta {

@@ -45,13 +45,16 @@ function markerCoordsFor(item, index) {
   return [lat + scatterOffset(index, 0), lng + scatterOffset(index, 1)];
 }
 
+const metaRow = (label, value) =>
+  value ? `<div><dt>${label}</dt><dd>${escapeHTML(value)}</dd></div>` : '';
+
 function popupHTML(item) {
   return `
     <p class="projects-map__popup-title">${escapeHTML(item.title)}</p>
     <dl class="projects-map__popup-meta">
-      <div><dt>Заказчик</dt><dd>${escapeHTML(item.client)}</dd></div>
-      <div><dt>Год</dt><dd>${escapeHTML(item.year)}</dd></div>
-      <div><dt>Локация</dt><dd>${escapeHTML(item.location)}</dd></div>
+      ${metaRow('Заказчик', item.client)}
+      ${metaRow('Год', item.year)}
+      ${metaRow('Локация', item.location)}
     </dl>
   `;
 }
@@ -82,12 +85,16 @@ export async function initProjectsMap() {
       iconSize: [16, 16],
     });
 
-    items.forEach((item, index) => {
-      if (!item.location) return;
-      L.marker(markerCoordsFor(item, index), { icon: markerIcon })
+    // Projects without a known location get no marker. The scatter seed is
+    // the marker's position among *located* projects, so adding a project
+    // without a location doesn't shift every other marker.
+    items
+      .filter((item) => item.location)
+      .forEach((item, index) => {
+        L.marker(markerCoordsFor(item, index), { icon: markerIcon })
         .addTo(map)
-        .bindPopup(popupHTML(item));
-    });
+          .bindPopup(popupHTML(item));
+      });
   } catch (err) {
     console.error('[projects-map] failed to load the projects map', err);
   }
