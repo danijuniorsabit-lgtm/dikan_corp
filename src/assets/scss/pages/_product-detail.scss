@@ -10,3 +10,189 @@
     gap: space(6);
   }
 }
+
+// "Технические характеристики" (Veles Agro specsTables / specsKV).
+.product-tech {
+  margin-top: space(9);
+
+  &[hidden] {
+    display: none;
+  }
+
+  @include respond-max('sm') {
+    margin-top: space(7);
+  }
+}
+
+.product-tech__title {
+  margin-bottom: space(6);
+}
+
+.product-tech__block + .product-tech__block {
+  margin-top: space(7);
+}
+
+.product-tech__subtitle {
+  margin-bottom: space(4);
+  font-size: map-get($font-sizes, 'h4');
+}
+
+.product-tech__wrap {
+  position: relative;
+  border-radius: $radius-md;
+  overflow: hidden;
+  border: 1px solid color('border');
+
+  // Scroll hint: fade on the right edge while more columns are off-screen.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 3rem;
+    background: linear-gradient(to right, rgb(255 255 255 / 0%), rgb(20 19 14 / 18%));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  &.is-overflowing:not(.is-at-end)::after {
+    opacity: 1;
+  }
+}
+
+.product-tech__scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  &:focus-visible {
+    @include focus-ring;
+
+    outline-offset: -2px;
+  }
+}
+
+.product-tech__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: map-get($font-sizes, 'small');
+
+  th,
+  td {
+    padding: space(3) space(4);
+    text-align: left;
+    vertical-align: top;
+    background-color: color('bg');
+  }
+
+  thead th {
+    background-color: color('ink');
+    color: color('white');
+    font-weight: 700;
+    white-space: nowrap;
+    vertical-align: bottom;
+
+    // Model names in the brand lime.
+    &:nth-child(n + 3) {
+      color: color('brand');
+    }
+  }
+
+  // Model columns: readable minimum width, values centred.
+  thead th:nth-child(n + 3),
+  tbody td:nth-child(n + 3) {
+    min-width: 110px;
+    text-align: center;
+  }
+
+  tbody th {
+    min-width: 200px;
+    font-weight: 600;
+  }
+
+  tbody tr:nth-child(even) > * {
+    background-color: color('surface');
+  }
+
+  .product-tech__unit {
+    color: color('text-secondary');
+    white-space: nowrap;
+  }
+
+  .is-empty {
+    color: color('text-secondary');
+    opacity: 0.6;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  // < 1024px: the label column stays in place while models scroll.
+  @include respond-max('md') {
+    thead th:first-child,
+    tbody th {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      box-shadow: 1px 0 0 color('border');
+    }
+
+    tbody th {
+      min-width: 150px;
+      max-width: 45vw;
+    }
+  }
+}
+
+// 2-column list (label / value) — e.g. modul-hermes.
+.product-tech__table--kv {
+  tbody th {
+    width: 40%;
+  }
+
+  tbody td:nth-child(2) {
+    font-weight: 600;
+  }
+
+  @include respond-max('md') {
+    tbody th {
+      position: static;
+      box-shadow: none;
+    }
+  }
+}
+
+.product-tech__note {
+  margin-top: space(3);
+  font-size: map-get($font-sizes, 'small');
+  color: color('text-secondary');
+}
+
+@media print {
+  .product-tech__wrap::after {
+    display: none;
+  }
+
+  .product-tech__scroll {
+    overflow: visible;
+  }
+
+  .product-tech__table {
+    thead {
+      display: table-header-group;
+    }
+
+    tr,
+    th,
+    td {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    thead th:first-child,
+    tbody th {
+      position: static;
+    }
+  }
+}

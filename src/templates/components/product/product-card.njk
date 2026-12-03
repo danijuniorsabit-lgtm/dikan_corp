@@ -16,6 +16,14 @@
       <span class="product-card__name">{{ item.shortName or item.name }}</span>
       <span class="product-card__spec">{{ item.specLabel }}</span>
     </div>
+    {% set keySpecs = item | keyspecs %}
+    {% if keySpecs.length %}
+    <dl class="product-card__keyspecs">
+      {% for spec in keySpecs %}
+      <div><dt>{{ spec.label }}:</dt> <dd>{{ spec.value }}</dd></div>
+      {% endfor %}
+    </dl>
+    {% endif %}
     <p class="product-card__price">{{ item.price | pricefrom }}</p>
     {% if opts.cta == 'quote' %}
     {{ button('Заказать КП', { href: 'calculator.html', class: 'btn--block', icon: 'right' }) }}

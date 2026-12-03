@@ -46,6 +46,14 @@
     </div>
     {{ product_specs(currentProduct) }}
   </div>
+
+  {# "Технические характеристики" — specsTables / specsKV from products.json
+     (Veles Agro items), filled client-side by product-detail.js for ?slug=;
+     hidden when the item has none. JK Machinery items keep their dl above. #}
+  <div class="container product-tech" data-product-tech hidden>
+    <h2 class="product-tech__title">Технические характеристики</h2>
+    <div class="product-tech__tables" data-tech-tables></div>
+  </div>
 </section>
 
 {{ similar_products(similarProducts) }}

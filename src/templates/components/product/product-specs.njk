@@ -5,6 +5,8 @@
   re-renders every [data-spec*] hook for ?slug=. Rows/blocks with no data are
   hidden (never shown empty). Modules/parent blocks are only filled client-side
   (AGRO SHIFT and its modules are never the server-rendered default item).
+  "Особенности" longer than 8 items collapse behind the "Показать все (N)"
+  toggle (product-detail.js).
 #}
 {% macro product_specs(item) %}
 <div class="product-specs" data-product-specs>
@@ -46,16 +48,22 @@
 
   <div class="product-specs__features" data-spec-features-block{% if not (item.features and item.features.length) %} hidden{% endif %}>
     <h3 class="product-specs__subtitle">Особенности</h3>
-    <ul class="product-specs__checklist" data-spec-features>
+    <ul class="product-specs__checklist" id="product-features" data-spec-features>
       {% for feature in item.features %}
       <li>{{ feature }}</li>
       {% endfor %}
     </ul>
+    <button type="button" class="product-specs__more" aria-expanded="false" aria-controls="product-features" data-spec-features-toggle hidden>Показать все</button>
   </div>
 
   <div class="product-specs__modules" data-spec-modules-block hidden>
     <h3 class="product-specs__subtitle">Модули платформы</h3>
     <div class="product-specs__modules-grid" data-spec-modules></div>
+  </div>
+
+  <div class="product-specs__modules" data-spec-modules-list-block hidden>
+    <h3 class="product-specs__subtitle">Сменные модули платформы</h3>
+    <div class="product-specs__module-cards" data-spec-modules-list></div>
   </div>
 
   <p class="product-specs__price-label">Цена:</p>

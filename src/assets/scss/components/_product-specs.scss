@@ -161,3 +161,70 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
+
+// "Показать все (N)" under a long "Особенности" list.
+.product-specs__more {
+  margin-top: space(3);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: color('ink');
+  text-decoration: underline;
+  text-decoration-color: color('brand');
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// AGRO SHIFT "Сменные модули платформы": name + short text cards.
+.product-specs__module-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: space(3);
+
+  @include respond-max('xxs') {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.product-specs__module-card {
+  display: flex;
+  flex-direction: column;
+  gap: space(1);
+  padding: space(3) space(4);
+  border: 1px solid color('border');
+  border-radius: $radius-md;
+  color: color('ink');
+  text-decoration: none;
+
+  &.is-link {
+    transition: border-color 0.15s ease;
+
+    &:hover {
+      border-color: color('brand');
+    }
+
+    .product-specs__module-name::after {
+      content: ' →';
+    }
+  }
+}
+
+.product-specs__module-name {
+  font-weight: 700;
+}
+
+.product-specs__module-text {
+  font-size: map-get($font-sizes, 'small');
+  color: color('text-secondary');
+}

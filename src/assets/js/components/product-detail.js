@@ -1,5 +1,6 @@
 import { qs } from '../utils/dom.js';
 import { formatPriceFrom, PRICE_ON_REQUEST } from '../utils/format.js';
+import { keySpecs } from '../utils/key-specs.js';
 import { initProductGallery } from './product-gallery.js';
 
 const ARROW_RIGHT_SVG =
@@ -14,6 +15,12 @@ const detailHref = (slug) => `/product-detail.html?slug=${encodeURIComponent(slu
 // builds must stay in sync with that template and ui/button.njk by hand,
 // since this is a client-side re-render of server-rendered content.
 function productCardHTML(item, { cta } = {}) {
+  const specs = keySpecs(item);
+  const specsHTML = specs.length
+    ? `<dl class="product-card__keyspecs">${specs
+        .map((s) => `<div><dt>${escapeHTML(s.label)}:</dt> <dd>${escapeHTML(s.value)}</dd></div>`)
+        .join('')}</dl>`
+    : '';
   const ctaText = cta === 'quote' ? 'Заказать КП' : 'Подробнее';
   const ctaHref = cta === 'quote' ? '/calculator.html' : detailHref(item.slug);
 
@@ -29,6 +36,7 @@ function productCardHTML(item, { cta } = {}) {
           <span class="product-card__name">${escapeHTML(item.shortName || item.name)}</span>
           <span class="product-card__spec">${escapeHTML(item.specLabel)}</span>
         </div>
+        ${specsHTML}
         <p class="product-card__price">${escapeHTML(formatPriceFrom(item.price))}</p>
         <a class="btn btn--primary btn--block" href="${ctaHref}">
           <span>${escapeHTML(ctaText)}</span>
@@ -100,7 +108,11 @@ function setRow(specs, key, value) {
 function renderModules(item, bySlug, specs) {
   const block = qs('[data-spec-modules-block]', specs);
   const grid = qs('[data-spec-modules]', specs);
-  const modules = (item.modules || []).map((slug) => bySlug.get(slug)).filter(Boolean);
+  // "Сменные модули платформы" (modulesList) supersedes the photo cards.
+  const hasModulesList = Array.isArray(item.modulesList) && item.modulesList.length > 0;
+  const modules = hasModulesList
+    ? []
+    : (item.modules || []).map((slug) => bySlug.get(slug)).filter(Boolean);
   if (block) block.hidden = modules.length === 0;
   if (grid) {
     grid.innerHTML = modules
@@ -124,6 +136,150 @@ function renderModules(item, bySlug, specs) {
       link.textContent = `Применяется в платформе ${parent.name}`;
     }
   }
+}
+
+// AGRO SHIFT -> "Сменные модули платформы": name + text cards; a module that
+// has its own page (slug) links to it, the others are plain cards.
+function renderModulesList(item, specs) {
+  const block = qs('[data-spec-modules-list-block]', specs);
+  const grid = qs('[data-spec-modules-list]', specs);
+  if (!block || !grid) return;
+  const list = Array.isArray(item.modulesList) ? item.modulesList : [];
+  block.hidden = list.length === 0;
+  grid.innerHTML = list
+    .map((m) => {
+      const inner = `<span class="product-specs__module-name">${escapeHTML(m.name)}</span>
+        <span class="product-specs__module-text">${escapeHTML(m.text)}</span>`;
+      return m.slug
+        ? `<a class="product-specs__module-card is-link" href="${detailHref(m.slug)}">${inner}</a>`
+        : `<div class="product-specs__module-card">${inner}</div>`;
+    })
+    .join('');
+}
+
+const FEATURES_VISIBLE = 8;
+
+// "Особенности": more than 8 items -> first 8 + "Показать все (N)" toggle.
+function setupFeaturesToggle(root = document) {
+  const list = qs('[data-spec-features]', root);
+  const toggle = qs('[data-spec-features-toggle]', root);
+  if (!list || !toggle) return;
+
+  const items = [...list.children];
+  const collapsible = items.length > FEATURES_VISIBLE;
+  toggle.hidden = !collapsible;
+
+  const apply = (expanded) => {
+    items.forEach((li, index) => {
+      li.hidden = !expanded && index >= FEATURES_VISIBLE;
+    });
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.textContent = expanded ? 'Свернуть' : `Показать все (${items.length})`;
+  };
+
+  if (!collapsible) {
+    items.forEach((li) => (li.hidden = false));
+    toggle.onclick = null;
+    return;
+  }
+  apply(false);
+  toggle.onclick = () => apply(toggle.getAttribute('aria-expanded') !== 'true');
+}
+
+const EMPTY_VALUE = '—';
+
+function techCellHTML(value) {
+  const text = String(value ?? '');
+  return text === EMPTY_VALUE
+    ? `<td class="is-empty">${escapeHTML(text)}</td>`
+    : `<td>${escapeHTML(text)}</td>`;
+}
+
+function techScrollHTML(label, tableHTML) {
+  return `
+    <div class="product-tech__wrap" data-tech-wrap>
+      <div class="product-tech__scroll" data-tech-scroll tabindex="0" role="region" aria-label="${escapeHTML(label)}">
+        ${tableHTML}
+      </div>
+    </div>`;
+}
+
+function techTableHTML(table, sectionTitle) {
+  const columns = table.columns || [];
+  const head = `<thead><tr>
+      <th scope="col">Характеристика</th>
+      <th scope="col">Ед. изм.</th>
+      ${columns.map((c) => `<th scope="col">${escapeHTML(c)}</th>`).join('')}
+    </tr></thead>`;
+  const body = `<tbody>${(table.rows || [])
+    .map(
+      ([label, unit, ...values]) => `<tr>
+        <th scope="row">${escapeHTML(label)}</th>
+        <td class="product-tech__unit">${escapeHTML(unit)}</td>
+        ${values.map(techCellHTML).join('')}
+      </tr>`
+    )
+    .join('')}</tbody>`;
+
+  // A title that just repeats the section heading isn't shown twice.
+  const title = table.title && table.title !== sectionTitle ? table.title : '';
+  return `
+    <div class="product-tech__block">
+      ${title ? `<h3 class="product-tech__subtitle">${escapeHTML(title)}</h3>` : ''}
+      ${techScrollHTML(
+        table.title || sectionTitle,
+        `<table class="product-tech__table" data-models="${columns.length}">${head}${body}</table>`
+      )}
+      ${table.note ? `<p class="product-tech__note">${escapeHTML(table.note)}</p>` : ''}
+    </div>`;
+}
+
+function techKVHTML(rows, sectionTitle) {
+  const body = rows
+    .map(([label, value]) => `<tr><th scope="row">${escapeHTML(label)}</th>${techCellHTML(value)}</tr>`)
+    .join('');
+  return `
+    <div class="product-tech__block">
+      ${techScrollHTML(
+        sectionTitle,
+        `<table class="product-tech__table product-tech__table--kv"><tbody>${body}</tbody></table>`
+      )}
+    </div>`;
+}
+
+// Gradient "more →" edge while a table is wider than its container and not
+// scrolled to the end.
+function bindTechScrollHints(root) {
+  root.querySelectorAll('[data-tech-wrap]').forEach((wrap) => {
+    const scroller = qs('[data-tech-scroll]', wrap);
+    const update = () => {
+      const overflow = scroller.scrollWidth - scroller.clientWidth > 1;
+      wrap.classList.toggle('is-overflowing', overflow);
+      wrap.classList.toggle(
+        'is-at-end',
+        scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 1
+      );
+    };
+    scroller.addEventListener('scroll', update, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(update).observe(scroller);
+    update();
+  });
+}
+
+function renderTechSpecs(item) {
+  const section = qs('[data-product-tech]');
+  if (!section) return;
+  const container = qs('[data-tech-tables]', section);
+  const sectionTitle = qs('.product-tech__title', section)?.textContent.trim() || '';
+
+  const tables = Array.isArray(item.specsTables) ? item.specsTables : [];
+  const kv = Array.isArray(item.specsKV) ? item.specsKV : [];
+  section.hidden = tables.length === 0 && kv.length === 0;
+  container.innerHTML = section.hidden
+    ? ''
+    : tables.map((t) => techTableHTML(t, sectionTitle)).join('') +
+      (kv.length ? techKVHTML(kv, sectionTitle) : '');
+  bindTechScrollHints(container);
 }
 
 function renderSpecs(item, bySlug) {
@@ -159,9 +315,11 @@ function renderSpecs(item, bySlug) {
     qs('[data-spec-features]', featuresBlock).innerHTML = features
       .map((f) => `<li>${escapeHTML(f)}</li>`)
       .join('');
+    setupFeaturesToggle(featuresBlock);
   }
 
   renderModules(item, bySlug, specs);
+  renderModulesList(item, specs);
 
   const priceText = formatPriceFrom(item.price);
   qs('[data-spec="price"]', specs).textContent = priceText;
@@ -270,6 +428,7 @@ function renderProduct(item, allItems) {
   renderBreadcrumb(item);
   renderGallery(item);
   renderSpecs(item, bySlug);
+  renderTechSpecs(item);
   renderJsonLd(item);
   renderSimilarProducts(item, allItems);
 }
@@ -281,6 +440,7 @@ function renderProduct(item, allItems) {
 export async function initProductDetail() {
   if (!qs('[data-product-gallery]')) return;
   bindPriceRequest();
+  setupFeaturesToggle(qs('[data-spec-features-block]') || document);
 
   const slug = new URLSearchParams(window.location.search).get('slug');
   if (!slug) return;

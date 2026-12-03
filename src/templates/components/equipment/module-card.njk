@@ -14,6 +14,14 @@
     <p class="product-card__maker">{{ item.manufacturer }}</p>
     <h3 class="equipment-card__name">{{ item.name }}</h3>
     <p class="text-secondary">{{ item.shortDescription }}</p>
+    {% set keySpecs = item | keyspecs %}
+    {% if keySpecs.length %}
+    <dl class="product-card__keyspecs">
+      {% for spec in keySpecs %}
+      <div><dt>{{ spec.label }}:</dt> <dd>{{ spec.value }}</dd></div>
+      {% endfor %}
+    </dl>
+    {% endif %}
     <p class="product-card__price">{{ item.price | pricefrom }}</p>
     {{ button('Подробнее', { href: 'product-detail.html?slug=' ~ item.slug, class: 'btn--block equipment-card__cta' }) }}
   </div>

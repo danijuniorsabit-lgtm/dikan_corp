@@ -3,6 +3,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { formatPriceFrom } from '../src/assets/js/utils/format.js';
+import { keySpecs } from '../src/assets/js/utils/key-specs.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -242,6 +243,7 @@ export default function nunjucksPages() {
   });
   env.addFilter('imgsize', imgSizeAttrs);
   env.addFilter('pricefrom', formatPriceFrom);
+  env.addFilter('keyspecs', keySpecs);
 
   return {
     name: 'nunjucks-pages',

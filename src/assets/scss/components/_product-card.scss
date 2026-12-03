@@ -24,6 +24,7 @@
 
 .product-card__body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: space(3);
   padding: space(5);
@@ -53,9 +54,38 @@
   white-space: nowrap;
 }
 
+// Key specs (Veles Agro cards) vary in count, so the price + CTA are pushed
+// to the card bottom: cards in one grid row keep aligned prices and buttons.
+.product-card__keyspecs {
+  display: flex;
+  flex-direction: column;
+  gap: space(1);
+  margin: 0;
+  font-size: map-get($font-sizes, 'small');
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 space(1);
+  }
+
+  dt {
+    color: color('text-secondary');
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
 .product-card__price {
   font-family: $font-family-display;
   font-weight: 800;
+}
+
+.product-card__body > .product-card__price {
+  margin-top: auto;
 }
 
 .products-note {

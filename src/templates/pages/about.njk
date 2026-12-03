@@ -13,7 +13,7 @@
   { name: 'Жанат Байленов', role: 'Эксперт продаж', photo: '/images/team/bailenov.webp' },
   { name: 'Талгат Омаров', role: 'Менеджер отдела продаж', photo: '/images/team/omarov.webp' },
   { name: 'Зару Алинова', role: 'Специалист call-центра', photo: '/images/team/alinova.webp' },
-  { name: 'Динара Тен', role: '', photo: '/images/team/ten-dinara.webp' },
+  { name: 'Динара Тен', role: 'Коммерческий директор', photo: '/images/team/ten-dinara.webp' },
   { name: 'Исмаилова Майра', role: 'Бухгалтер', photo: '/images/team/ismailova.webp' }
 ] %}
 
@@ -107,7 +107,7 @@
       <article class="team-member">
         <img class="team-member__photo" src="{{ member.photo }}" alt="{{ member.name }}" {{ member.photo | imgsize("600x900") }} loading="lazy" decoding="async" />
         <p class="team-member__name">{{ member.name }}</p>
-        <p class="team-member__role text-secondary">{{ member.role }}</p>
+        {% if member.role %}<p class="team-member__role text-secondary">{{ member.role }}</p>{% endif %}
       </article>
       {% endfor %}
     </div>
